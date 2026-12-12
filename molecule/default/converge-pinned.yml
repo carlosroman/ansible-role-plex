@@ -1,0 +1,37 @@
+#SPDX-License-Identifier: MIT-0
+---
+# Converge playbook variant that pins an explicit Plex release.
+# Run with: make test/pinned
+# Plex's repositories publish only their current release, so bump the pin
+# below when it disappears from the repository.
+- name: Converge (pinned release)
+  hosts: all
+
+  pre_tasks:
+    - name: Update apt cache.
+      apt: update_cache=true cache_valid_time=600
+      changed_when: false
+      when: ansible_facts['os_family'] == 'Debian'
+
+  vars:
+    plex_pin_test_version: 1.43.6.11212
+
+  roles:
+    - role: carlosroman.plex
+      vars:
+        plex_version: "{{ plex_pin_test_version }}"
+
+  post_tasks:
+    - name: Verify the pinned release is installed (dpkg).
+      ansible.builtin.command: dpkg-query -W -f=${Version} plexmediaserver
+      register: plex_pinned_version
+      changed_when: false
+      failed_when: plex_pinned_version.stdout.split('-')[0] != plex_pin_test_version
+      when: ansible_facts['os_family'] == 'Debian'
+
+    - name: Verify the pinned release is installed (rpm).
+      ansible.builtin.command: rpm -q --qf %{VERSION} plexmediaserver
+      register: plex_pinned_version
+      changed_when: false
+      failed_when: plex_pinned_version.stdout != plex_pin_test_version
+      when: ansible_facts['os_family'] == 'RedHat'

@@ -10,6 +10,14 @@ plex_repo_key_url: "https://downloads.plex.tv/plex-keys/PlexSign.v2.key"
 # YUM/DNF repository settings (RedHat/Fedora/CentOS)
 plex_rpm_repo_uri: "https://repo.plex.tv/rpm/"
 
+# Version policy for Plex Media Server (required; deliberately no default).
+# Set to exactly one of:
+#   present  - install the newest release once, then never upgrade
+#   latest   - upgrade whenever the Plex repository publishes a new release
+#   1.x.y.z  - pin an explicit release, e.g. 1.43.6.11212 (matches any
+#              packaging revision of that release)
+# The role fails fast with an actionable message when unset or invalid.
+
 # Package to install
 plex_package: plexmediaserver
 

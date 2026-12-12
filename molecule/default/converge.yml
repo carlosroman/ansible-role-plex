@@ -11,6 +11,8 @@
 
   roles:
     - role: carlosroman.plex
+      vars:
+        plex_version: present
 
   post_tasks:
     - name: Verify plexmediaserver package is installed (dpkg).

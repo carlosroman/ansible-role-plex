@@ -54,6 +54,10 @@ test/fedora-44 :
 test/overrides :
 	@(MOLECULE_PLAYBOOK=converge-overrides.yml ${MOLECULE_TEST})
 
+.PHONY : test/pinned
+test/pinned :
+	@(MOLECULE_PLAYBOOK=converge-pinned.yml ${MOLECULE_TEST})
+
 .PHONY : test/all
 test/all : test/ubuntu-2604
 test/all : test/ubuntu-2404

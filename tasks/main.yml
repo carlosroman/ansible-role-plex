@@ -1,17 +1,35 @@
 #SPDX-License-Identifier: MIT-0
 ---
+- name: Validate plex_version
+  ansible.builtin.assert:
+    that:
+      - plex_version is defined
+      - plex_version is string
+      - plex_version is match('^(present|latest|\d+\.\d+\.\d+\.\d+([-+~.][0-9A-Za-z]+)*)$')
+    fail_msg: >-
+      plex_version is required. Set it to 'present' (install the newest
+      release once and never upgrade), 'latest' (upgrade whenever the Plex
+      repository publishes a new release), or an explicit release such as
+      '1.43.6.11212'. Got: '{{ plex_version | default('<unset>', true) }}'
+
 - name: Run setup tasks
   ansible.builtin.include_tasks: setup-{{ ansible_facts.os_family }}.yml
 
 # ansible-core 2.21 removed the yum module, so refresh the metadata through
 # the shared package task instead of separate apt/yum tasks. Supported by the
-# apt, dnf, and dnf5 backends alike.
+# apt, dnf, and dnf5 backends alike. A 'latest' policy refreshes every run so
+# newly published releases become visible; 'present' and pinned installs never
+# upgrade an already-installed package. A pin gets a trailing glob so it
+# matches the release regardless of its packaging revision suffix
+# (e.g. 1.43.6.11212 matches 1.43.6.11212-fa660d0cd).
 - name: Install Plex Media Server
   ansible.builtin.package:
     name: "{{ plex_package }}"
-    state: present
+    state: "{{ 'latest' if plex_version == 'latest' else 'present' }}"
+    version: "{{ omit if plex_version in ('present', 'latest') else plex_version ~ '*' }}"
     update_cache: >-
-      {{ (plex_repo is defined and plex_repo.changed)
+      {{ plex_version == 'latest'
+         or (plex_repo is defined and plex_repo.changed)
          or (plex_rpm_repo is defined and plex_rpm_repo.changed) }}
 
 # The Plex postinst skips user, directory, and systemd unit setup when it
