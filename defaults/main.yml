@@ -2,6 +2,14 @@
 ---
 # defaults file for plex role
 
+# Plex Media Server release to install. Required: the empty default makes the
+# role fail until you set it to one of:
+#   present       -> install the newest release once, then never upgrade
+#   latest        -> upgrade whenever the Plex repository publishes a new release
+#   1.43.6.11212  -> pin an explicit release (matches any packaging revision of
+#                    that release, e.g. 1.43.6.11212-fa660d0cd)
+plex_version: ""
+
 # APT repository settings (Debian/Ubuntu)
 plex_repo_uri: "https://repo.plex.tv/deb/"
 plex_repo_suite: public
@@ -10,13 +18,8 @@ plex_repo_key_url: "https://downloads.plex.tv/plex-keys/PlexSign.v2.key"
 # YUM/DNF repository settings (RedHat/Fedora/CentOS)
 plex_rpm_repo_uri: "https://repo.plex.tv/rpm/"
 
-# Version policy for Plex Media Server (required; deliberately no default).
-# Set to exactly one of:
-#   present  - install the newest release once, then never upgrade
-#   latest   - upgrade whenever the Plex repository publishes a new release
-#   1.x.y.z  - pin an explicit release, e.g. 1.43.6.11212 (matches any
-#              packaging revision of that release)
-# The role fails fast with an actionable message when unset or invalid.
+# Version policy is documented with plex_version above; validation lives in
+# tasks/main.yml ('Validate plex_version').
 
 # Package to install
 plex_package: plexmediaserver
