@@ -3,20 +3,16 @@
 - name: Run setup tasks
   ansible.builtin.include_tasks: setup-{{ ansible_facts.os_family }}.yml
 
-- name: Update apt cache if Plex repository changed
-  ansible.builtin.apt:
-    update_cache: true
-  when: plex_repo is defined and plex_repo.changed
-
-- name: Update yum cache if Plex repository changed
-  ansible.builtin.yum:
-    update_cache: true
-  when: plex_rpm_repo is defined and plex_rpm_repo.changed
-
+# ansible-core 2.21 removed the yum module, so refresh the metadata through
+# the shared package task instead of separate apt/yum tasks. Supported by the
+# apt, dnf, and dnf5 backends alike.
 - name: Install Plex Media Server
   ansible.builtin.package:
     name: "{{ plex_package }}"
     state: present
+    update_cache: >-
+      {{ (plex_repo is defined and plex_repo.changed)
+         or (plex_rpm_repo is defined and plex_rpm_repo.changed) }}
 
 # The Plex postinst skips user, directory, and systemd unit setup when it
 # detects a Docker container. Complete those steps in that case only; on
